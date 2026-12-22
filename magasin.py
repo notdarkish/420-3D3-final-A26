@@ -1,3 +1,4 @@
+from abc import ABC, abstractmethod
 # ============================================================
 # magasin.py
 # Système de gestion des ventes — GameZone Inc.
@@ -11,28 +12,6 @@
 # ============================================================
 # Registre des ventes (liste globale + fonctions libres)
 # ============================================================
-from abc import ABC, abstractmethod
-
-class ComposantVentes(ABC):
-
-    def __init__(self, nom: str):
-        self._nom = nom
-
-    @abstractmethod
-    def ventes_totales(self) -> float:
-        pass
-
-    @abstractmethod
-    def nombre_transactions(self) -> int:
-        pass
-    
-    @abstractmethod
-    def afficher(self, indent: int = 0) -> None:
-        pass
-
-
-
-
 _ventes = []   # chaque vente : {"employe": str, "montant": float, "categorie": str}
 
 
@@ -51,6 +30,23 @@ def historique() -> list:
     return list(_ventes)
 
 
+
+class ComposantVentes(ABC):
+
+    def __init__(self, nom: str):
+        self._nom = nom
+
+    @abstractmethod
+    def ventes_totales(self) -> float:
+        pass
+
+    @abstractmethod
+    def nombre_transactions(self) -> int:
+        pass
+    
+    @abstractmethod
+    def afficher(self, indent: int = 0) -> None:
+        pass
 # ============================================================
 # Employe (Feuille)
 # ============================================================
@@ -86,16 +82,16 @@ class Employe(ComposantVentes):
 # Succursale (Composite)
 # ============================================================
 
-class Succursale(CompositeVentes):
+class Succursale(ComposantVentes):
     def __init__(self, nom: str) -> None:
         super().__init__(nom)
-        self._employes = list[Employe] = []
+        self._employes = list[ComposantVentes] = []
 
     @property
     def nom(self) -> str:
         return self._nom
 
-    def ajouter(self, employe: Employe) -> None:
+    def ajouter(self, employe: ComposantVentes) -> None:
         self._employes.append(employe)
 
     def ventes_totales(self) -> float:
@@ -115,16 +111,16 @@ class Succursale(CompositeVentes):
 # Region (Composite)
 # ============================================================
 
-class Region(CompositeVentes):
+class Region(ComposantVentes):
     def __init__(self, nom: str):
         super().__init__(nom)
-        self._succursales = list[Succursale] = []
+        self._succursales = list[ComposantVentes] = []
 
     @property
     def nom(self) -> str:
         return self._nom
 
-    def ajouter(self, succursale: Succursale) -> None:
+    def ajouter(self, succursale: ComposantVentes) -> None:
         self._succursales.append(succursale)
 
     def ventes_totales(self) -> float:
@@ -144,16 +140,16 @@ class Region(CompositeVentes):
 # Compagnie (Composite)
 # ============================================================
 
-class Compagnie(CompositeVentes):
+class Compagnie(ComposantVentes):
     def __init__(self, nom: str):
         super().__init__(nom)
-        self._regions = list[Region] = []
+        self._regions = list[ComposantVentes] = []
 
     @property
     def nom(self) -> str:
         return self._nom
 
-    def ajouter(self, region: Region) -> None:
+    def ajouter(self, region: ComposantVentes) -> None:
         self._regions.append(region)
 
     def ventes_totales(self) -> float:
